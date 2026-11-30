@@ -34,7 +34,7 @@ if (require.main === module) (async () => {
   const syms = process.argv.slice(2); if (!syms.length) { console.log('Pemakaian: node tools/backtest.js BTCUSDT ...'); return; }
   const all = [];
   for (const s of syms) {
-    const r = await fetch('https://api.bitget.com/api/v2/spot/market/candles?symbol=' + s + '&granularity=5min&limit=1000').then((x) => x.json());
+    const r = await fetch('https://api.bitget.com/api/v2/mix/market/candles?symbol=' + s + '&productType=USDT-FUTURES&granularity=5m&limit=1000').then((x) => x.json());
     if (r.code !== '00000') { console.log(s, 'error', r.msg); continue; }
     const cs = r.data.map((a) => ({ t: +a[0], o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], q: +a[6] })).sort((a, b) => a.t - b.t);
     const sig = backtest(cs); all.push(...sig); console.log(s, 'sinyal:', sig.length);
