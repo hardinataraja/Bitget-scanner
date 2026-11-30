@@ -17,7 +17,7 @@ const Api = {
   }
 };
 
-// Kumpulan koneksi WebSocket publik Bitget v2 (channel ticker SPOT). Per koneksi maks 400 simbol, subscribe dikirim bertahap
+// Kumpulan koneksi WebSocket publik Bitget v2 (channel ticker USDT-FUTURES). Per koneksi maks 400 simbol, subscribe dikirim bertahap
 // (50 arg/pesan, jeda 200ms). Maks 3 koneksi. Heartbeat 'ping' tiap 25s + watchdog 45s tanpa pesan.
 const Ws = {
   URL: 'wss://ws.bitget.com/v2/ws/public', conns: [], onTick: null, onState: null, state: 'OFFLINE', per: 400, lastMsg: 0,
@@ -44,7 +44,7 @@ const Ws = {
   },
   retry(c) { clearTimeout(c.rt); c.rt = setTimeout(() => this.connect(c), Math.min(60000, 1000 * 2 ** c.tries++) + Math.random() * 500); },
   sync(c) {
-    if (!c.open) return; const arg = (s) => ({ instType: 'SPOT', channel: 'ticker', instId: s });
+    if (!c.open) return; const arg = (s) => ({ instType: 'USDT-FUTURES', channel: 'ticker', instId: s });
     const add = [...c.want].filter((s) => !c.subbed.has(s)), del = [...c.subbed].filter((s) => !c.want.has(s));
     for (let i = 0; i < del.length; i += 50) { const ch = del.slice(i, i + 50); c.q.push(() => c.sock.send(JSON.stringify({ op: 'unsubscribe', args: ch.map(arg) }))); ch.forEach((s) => c.subbed.delete(s)); }
     for (let i = 0; i < add.length; i += 50) { const ch = add.slice(i, i + 50); c.q.push(() => c.sock.send(JSON.stringify({ op: 'subscribe', args: ch.map(arg) }))); ch.forEach((s) => c.subbed.add(s)); }

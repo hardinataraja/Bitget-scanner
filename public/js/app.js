@@ -47,7 +47,7 @@ function vDash() {
   const mov = all.filter((t) => t.v >= c.minVol && t.ch24 != null).sort((a, b) => Math.abs(b.ch24) - Math.abs(a.ch24)).slice(0, 5);
   const volA = all.slice().sort((a, b) => b.v - a.v).slice(0, 5), feed = Store.alerts.slice(-5).reverse();
   return `<h2>dashboard</h2><div class="grid2">
-  <div class="stat">Pair Spot USDT aktif<b>${all.length}</b></div><div class="stat">Sinyal aktif<b>${open}</b></div>
+  <div class="stat">Kontrak Futures USDT aktif<b>${all.length}</b></div><div class="stat">Sinyal aktif<b>${open}</b></div>
   <div class="stat">Lonjakan volume<b>${sc.length ? spike : 'N/A'}</b><span class="dim small">RVOL≥2, dari ${sc.length} tervalidasi</span></div><div class="stat">Breakout terkonfirmasi<b>${sc.length ? brk : 'N/A'}</b><span class="dim small">dari ${sc.length} tervalidasi</span></div>
   <div class="stat">Naik / Turun<b><span class="up">${up}</span> / <span class="dn">${dn}</span></b></div><div class="stat">Koneksi<b>${esc($('#st-conn').textContent)}</b><span class="dim small">upd ${S.last ? hhmm(S.last) : 'N/A'}</span></div></div>
   <div class="panel mt-2"><b>Coverage pemantauan</b><div class="small">Tahap A (ticker): <b class="g">${cv.fresh}</b> dari ${cv.elig} pair likuid (vol≥${fmtV(c.minVol)}) menerima data ≤30 dtk · <span class="${cv.un ? 'warn' : ''}">belum dipantau: ${cv.un}</span> · pair ilikuid di luar filter: ${cv.total - cv.elig}<br>
@@ -108,7 +108,7 @@ function sel(k, l, o) { return `<label>${l}</label><select data-k="${k}">${o.map
 function vSettings() {
   const yn = [[true, 'Aktif'], [false, 'Nonaktif']];
   return `<h2>settings</h2><div class="panel">${field('refreshSec', 'Polling REST ticker/fallback (detik, min 5)')}${field('scanSec', 'Interval validasi kandidat (detik, min 10)')}${field('batch', 'Pair divalidasi per batch (5–60)')}${field('minVol', 'Minimum volume 24j (USDT)')}${field('minRvol', 'Minimum relative volume', 'number', '0.1')}${field('minScore', 'Minimum Opportunity Score')}${field('maxChange24', 'Filter kenaikan ekstrem 24j (%)')}${field('cooldownMin', 'Cooldown alert per pair (menit)')}
-  ${sel('strict', 'Konfirmasi breakout ketat (2 close di atas resistance + retest)', yn)}${sel('pairMode', 'Pair dipantau', [['all', 'Semua Spot USDT aktif'], ['watch', 'Hanya watchlist']])}${sel('notif', 'Notifikasi browser (hanya saat tab terbuka)', yn)}${sel('matrix', 'Animasi Matrix', yn)}${sel('reduced', 'Reduced motion', yn)}${sel('theme', 'Tema', [['matrix', 'Matrix hijau'], ['amber', 'Amber']])}
+  ${sel('strict', 'Konfirmasi breakout ketat (2 close di atas resistance + retest)', yn)}${sel('pairMode', 'Pair dipantau', [['all', 'Semua Futures USDT aktif'], ['watch', 'Hanya watchlist']])}${sel('notif', 'Notifikasi browser (hanya saat tab terbuka)', yn)}${sel('matrix', 'Animasi Matrix', yn)}${sel('reduced', 'Reduced motion', yn)}${sel('theme', 'Tema', [['matrix', 'Matrix hijau'], ['amber', 'Amber']])}
   <button class="btn-t mt-3" data-act="reset">Reset pengaturan</button></div><div class="dim small">Frekuensi UI, polling REST, dan WebSocket dipisah. WebSocket hanya untuk ≤40 pair (watchlist + top gainer).</div>`;
 }
 
