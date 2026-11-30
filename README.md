@@ -1,6 +1,6 @@
 # [BITGET] EARLY GAINER SCANNER v2
 
-Dashboard analisis Bitget Spot USDT untuk mendeteksi koin dengan tanda awal momentum/volume. **Bukan saran investasi dan bukan prediksi harga.** Skor = kekuatan sinyal teknikal, bukan probabilitas profit. Transaksi tetap manual; tidak ada API key/trading.
+Dashboard analisis Bitget **Futures USDT-M (perpetual) saja** (tanpa spot, tanpa onchain, tanpa saham tokenisasi) untuk mendeteksi koin dengan tanda awal momentum/volume. **Bukan saran investasi dan bukan prediksi harga.** Skor = kekuatan sinyal teknikal, bukan probabilitas profit. Transaksi tetap manual; tidak ada API key/trading.
 
 Stack: HTML/CSS/JS vanilla, Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Lightweight Charts 4.1.3 (CDN), Vercel Functions (Node 24.x).
 
@@ -15,7 +15,7 @@ Stack: HTML/CSS/JS vanilla, Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Lightweight
 | WebSocket hanya ≤40 pair | Pool WebSocket (maks 3 koneksi × 400 pair) + REST fallback + panel coverage |
 
 ## Arsitektur
-**Tahap A – monitoring luas** (`monitor.js`, `api.js`): semua pair Spot USDT aktif dengan volume ≥ 25% dari minimum dipantau lewat WebSocket ticker (subscribe bertahap 50 arg/pesan) + polling REST batch `/tickers` (fallback & sumber daftar pair). Per pair disimpan sampel harga & volume 24j kumulatif → perubahan 1m/5m, akselerasi, z-score pergerakan 1m terhadap "kebiasaan" pair, dan *volume rate* (Δ volume 24j per menit ÷ rata-rata v24/1440). Satu ticker tunggal tidak dianggap sinyal: prioritas dibatasi bila tak ada pergerakan nyata/lonjakan volume. Tiap pair mencatat waktu data valid terakhir.
+**Tahap A – monitoring luas** (`monitor.js`, `api.js`): semua kontrak Futures USDT-M aktif dengan volume ≥ 25% dari minimum dipantau lewat WebSocket ticker (subscribe bertahap 50 arg/pesan) + polling REST batch `/tickers` (fallback & sumber daftar pair). Per pair disimpan sampel harga & volume 24j kumulatif → perubahan 1m/5m, akselerasi, z-score pergerakan 1m terhadap "kebiasaan" pair, dan *volume rate* (Δ volume 24j per menit ÷ rata-rata v24/1440). Satu ticker tunggal tidak dianggap sinyal: prioritas dibatasi bila tak ada pergerakan nyata/lonjakan volume. Tiap pair mencatat waktu data valid terakhir.
 
 **Tahap B – validasi kandidat** (`scanner.js`): tiap `scanSec` detik, satu batch dialokasikan: 30% Top Gainer + watchlist (bergantian, yang paling lama tak dianalisis), 50% kandidat berprioritas tertinggi (+ sinyal aktif), sisanya sampling bergilir agar tidak bias. Per kandidat: candle 5m (200) + 1m (120); 15m dimuat jika skor awal ≥45; order book jika skor ≥60. Pair yang sedang diproses/baru dianalisis (<45 dtk; <15 dtk untuk sinyal aktif) dilewati (dedup), cache server 10–40 dtk, concurrency 4, **backpressure** (batch dipangkas bila ada error, jeda 30 dtk saat 429).
 
@@ -65,3 +65,10 @@ Smoke test browser headless (Chromium+Playwright) dengan API **palsu**: semua ha
 
 ## Troubleshooting
 Status OFFLINE → cek `/api/health`. WS terus RECONNECTING → jaringan memblokir WebSocket atau limit Bitget; REST tetap jalan (Coverage menampilkan umur data). Banyak "belum dipantau" → turunkan minimum volume atau tunggu WS subscribe selesai. Tidak ada sinyal → normal bila tak ada yang memenuhi kriteria; sinyal sengaja konservatif (non-provisional).
+
+## Mode Futures-only (update)
+
+- Sumber data: `/api/v2/mix/market/{contracts,tickers,candles,merge-depth}` dengan `productType=USDT-FUTURES`; WebSocket `instType: USDT-FUTURES`. Endpoint spot tidak dipakai lagi.
+- Hanya kontrak perpetual USDT-M berstatus `normal`. Kontrak delivery dan non-USDT dibuang.
+- Kontrak saham/ETF tokenisasi dibuang lewat daftar `STOCK_BASES` di `api/_lib.js` (heuristik). Tambah lewat env Vercel `EXCLUDE_BASES` (contoh: `NVDA,TSLA`).
+- Harga open 24j diturunkan dari `change24h` bila `open24h` tidak ada. Verifikasi field live setelah deploy (`/api/tickers`, `/api/book?symbol=BTCUSDT`).

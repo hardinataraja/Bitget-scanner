@@ -2,7 +2,7 @@
   "name": "bitget-early-gainer",
   "version": "1.0.0",
   "private": true,
-  "description": "Bitget Early Gainer Scanner - dashboard analisis market Bitget Spot USDT",
+  "description": "Bitget Early Gainer Scanner - dashboard analisis Bitget Futures USDT-M (perpetual) saja",
   "engines": { "node": "24.x" },
-  "scripts": { "test": "node tests/test.js" }
+  "scripts": { "test": "node test/test.js" }
 }
